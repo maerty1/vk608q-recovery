@@ -1,0 +1,69 @@
+VK608Q — проверка VPPU и HTTP в QEMU 11.1.3 на macOS arm64
+python3 work/qemu-uboot/run-nand-test.py --vppu --seconds 95
+NAND SHA-256: 54cc485380f2c37d293861a772adf7835bb8e298730b9df069e3aa457605efa0
+
+Контрольный сервер на 127.0.0.1:18888 ответил HTTP 200. Это единственный
+наблюдавшийся слушатель IPv4 или IPv6. После запуска master HTTP на
+127.0.0.1:80 и 127.0.0.1:8080 не ответил. Физический Ethernet отключён.
+
+UART
+Unmounting UBIFS volume sys0!
+   Verifying RSA ... OK
+   Verifying Checksum ... OK
+Starting kernel ...
+
+Плагин QEMU
+RAM uImage: length=4201554 sha256=cf5f701de8bfd260dbadbc36285e25d75efa0bd7cf3000b8cce432a8fb30a5e0 header_crc=ok data_crc=ok
+QEMU executed the Linux entry point 0x80008000
+VPPU module: text=bf204000-bf222c60 readreg=bf222188 writereg=bf222194
+VPPU MMIO read  30200008=00000000
+VPPU MMIO write 30200008=00000300
+VPPU reset request: busy until the second status poll
+VPPU MMIO read  3020000c=00000001
+VPPU reset: status busy bit cleared
+VPPU MMIO read  3020000c=00000000
+VPPU MMIO read  30200004=00000000
+VPPU MMIO write 30200004=00000003
+VPPU MMIO read  30200114=00000000
+VPPU MMIO write 30200114=00000001
+VPPU MMIO read  30200a14=00000000
+VPPU MMIO write 30200a14=00000001
+Native vppu module init returned 0
+
+Трасса Linux
+Reached run_init_process (0xc01015e8) path=/vk-test-init task=(1, 'swapper/0')
+Reached do_execve (0xc01f280c) task=(1, 'vk-test-init') path=b'/init'
+TCP/IP bind PID=125 vk-http endpoint=127.0.0.1:18888 result=0
+Socket listen PID=125 vk-http family=2 port=18888 result=0
+UBIFS target b'/dav0'
+UBIFS target b'/dav0'
+Reached mount_result (0xc020dce8) task=225:mount source_and_type=(b'/dev/ubi0_0', b'ubifs') result=0
+UBIFS target b'/dav1'
+UBIFS target b'/dav1'
+Reached mount_result (0xc020dce8) task=230:moun source_and_type=(b'/dev/ubi1_0', b'ubifs') result=0
+Socket listen PID=418 iscsid family=1 port=0 result=0
+Socket listen PID=427 netOpenProc family=1 port=0 result=0
+Application exec result: PID=432 path=b'/home/app/exec/master' result=0
+Guest task PID=383 comm=vppu_thread
+Guest task PID=432 comm=master
+Captured 537 kernel records
+
+Журнал ядра
+[    0.524212] VKWEB probe started, chaining to native init
+[    2.601347] VKWEB configuring loopback returned 0
+[    3.708601] VKWEB loopback HTTP self-test OK (HTTP/1.0 200 OK)
+[    3.727890] VKWEB retry 0 without HTTP status
+[    5.088708] UBIFS (ubi0:0): UBIFS: mounted UBI device 0, volume 0, name "sys0", R/O mode
+[    5.247274] UBIFS (ubi1:0): UBIFS: mounted UBI device 1, volume 0, name "sys1", R/O mode
+[    5.267567] ubi2 error: scan_all.constprop.1: bad image sequence number 1568554345 in PEB 8, expected 1937813540
+[    5.354767] ubi2 error: scan_all.constprop.1: bad image sequence number 1568554345 in PEB 8, expected 1937813540
+[    5.383010] ubi2 error: scan_all.constprop.1: bad image sequence number 1568554345 in PEB 8, expected 1937813540
+[   15.919342] VKWEB retry 4 without HTTP status
+[   28.120228] VKWEB retry 8 without HTTP status
+[   40.329334] VKWEB retry 12 without HTTP status
+[   47.036636] load vppu.ko OK!
+[   47.338316] Internal error: Oops: 7 [#2] SMP ARM
+[   52.514695] VKWEB retry 16 without HTTP status
+[   64.696418] VKWEB retry 20 without HTTP status
+[   76.854007] VKWEB retry 24 without HTTP status
+[   89.034986] VKWEB retry 28 without HTTP status

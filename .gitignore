@@ -4,6 +4,10 @@
 /work/qemu-uboot/*
 !/work/qemu-uboot/molchip-nand.c
 !/work/qemu-uboot/run-nand-test.py
+!/work/qemu-uboot/molchip-linux.c
+!/work/qemu-uboot/trace-init.py
+!/work/qemu-uboot/build_web_probe.py
+!/work/qemu-uboot/web_sanity.s
 !/work/boot-ecc-codec.py
 !/work/build-recovered-boot.py
 !/work/build-verified-boot-prefix.py
