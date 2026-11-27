@@ -1,0 +1,45 @@
+/dts-v1/;
+
+/ {
+
+	partion {
+
+		partion_dev0 {
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			compatible = "fy10,baseline";
+			flash_size = <0x80>;
+
+			partion_sys0 {
+				label = "flash_sys0";
+				filesytem = "ubifs";
+				mount_dir = "/dav0";
+				reg = <0x400000 0x3400000>;
+			};
+
+			partion_sys1 {
+				label = "flash_sys1";
+				filesytem = "ubifs";
+				mount_dir = "/dav1";
+				reg = <0x3800000 0x3400000>;
+			};
+
+			partion_config {
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				label = "data_config";
+				filesytem = "ubifs";
+				mount_dir = "/dav2";
+				reg = <0x7000000 0x1000000>;
+			};
+
+			partion_rev {
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				label = "rev";
+				filesytem = "ubifs";
+				reg = <0x6c00000 0x400000>;
+			};
+		};
+	};
+};
