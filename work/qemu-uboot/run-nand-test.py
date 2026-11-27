@@ -29,7 +29,7 @@ def main():
     plugin = directory / "molchip-nand.dylib"
     subprocess.run([
         "clang", "-Wall", "-Wextra", "-O2", "-dynamiclib", "-undefined", "dynamic_lookup",
-        "-I", str(include), str(directory / "molchip-nand.c"), *glib, "-o", str(plugin),
+        "-I", str(include), str(directory / "molchip-nand.c"), *glib, "-lz", "-o", str(plugin),
     ], check=True)
 
     uart = directory / "nand-trial.uart"

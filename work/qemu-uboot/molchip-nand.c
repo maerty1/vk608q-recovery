@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <zlib.h>
 
 QEMU_PLUGIN_EXPORT int qemu_plugin_version = QEMU_PLUGIN_VERSION;
 
@@ -38,6 +39,13 @@ static void store32(uint8_t *target, uint32_t value)
 {
     value = GUINT32_TO_LE(value);
     memcpy(target, &value, sizeof(value));
+}
+
+static uint32_t load_be32(const uint8_t *source)
+{
+    uint32_t value;
+    memcpy(&value, source, sizeof(value));
+    return GUINT32_FROM_BE(value);
 }
 
 static void flash_command(void)
@@ -107,12 +115,19 @@ static void report_boot_image(void)
 {
     GByteArray *buffer = g_byte_array_new();
     if (qemu_plugin_read_memory_vaddr(0x82000000, buffer, 64)) {
-        const uint32_t magic = GUINT32_FROM_BE(load32(buffer->data));
-        const uint32_t length = GUINT32_FROM_BE(load32(buffer->data + 12));
+        const uint32_t magic = load_be32(buffer->data);
+        const uint32_t length = load_be32(buffer->data + 12);
         if (magic == 0x27051956 && length <= 8 * 1024 * 1024 &&
             qemu_plugin_read_memory_vaddr(0x82000000, buffer, length + 64)) {
             char *hash = g_compute_checksum_for_data(G_CHECKSUM_SHA256, buffer->data, length + 64);
-            fprintf(stderr, "RAM uImage: length=%u sha256=%s\n", length + 64, hash);
+            uint8_t header[64];
+            memcpy(header, buffer->data, sizeof(header));
+            const uint32_t header_crc = load_be32(header + 4);
+            const uint32_t data_crc = load_be32(header + 24);
+            memset(header + 4, 0, 4);
+            fprintf(stderr, "RAM uImage: length=%u sha256=%s header_crc=%s data_crc=%s\n",
+                    length + 64, hash, crc32(0, header, sizeof(header)) == header_crc ? "ok" : "bad",
+                    crc32(0, buffer->data + 64, length) == data_crc ? "ok" : "bad");
             g_free(hash);
         } else {
             fprintf(stderr, "RAM at bootm: magic=%08x length=%u\n", magic, length);
